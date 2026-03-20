@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Junior Paediatrics Tracker</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { min-height: 100vh; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%); font-family: Georgia, serif; color: #e2e8f0; padding: 20px 16px 48px; }
+.wrap { max-width: 680px; margin: 0 auto; }
+.card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 24px; margin-bottom: 20px; }
+.uni { font-size: 10px; letter-spacing: 3px; color: #818cf8; text-transform: uppercase; }
+.toprow { display: flex; justify-content: space-between; align-items: flex-start; }
+#saveMsg { font-size: 12px; color: #34d399; }
+h1 { font-size: 24px; font-weight: bold; color: #f1f5f9; margin: 6px 0 4px; }
+.sub { font-size: 12px; color: #94a3b8; margin-bottom: 16px; }
+.pbg { flex: 1; background: rgba(255,255,255,0.1); border-radius: 999px; height: 10px; }
+.pfill { height: 100%; border-radius: 999px; width: 0%; transition: width 0.4s; background: #f87171; }
+.prow { display: flex; align-items: center; gap: 12px; }
+.pcnt { font-size: 13px; font-weight: bold; min-width: 70px; text-align: right; color: #f87171; }
+.ppct { font-size: 11px; color: #64748b; margin-top: 4px; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.fb { padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: #94a3b8; font-size: 12px; cursor: pointer; font-family: Georgia, serif; }
+.fb.on { background: #818cf8; border-color: #818cf8; color: #fff; }
+.dhead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; margin-top: 4px; }
+.dbadge { width: 32px; height: 32px; border-radius: 50%; background: rgba(129,140,248,0.2); border: 2px solid #818cf8; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: #818cf8; flex-shrink: 0; }
+.dbadge.done { background: #34d399; border-color: #34d399; color: #fff; }
+.dlbl { font-size: 13px; color: #94a3b8; }
+.dlbl b { color: #cbd5e1; }
+.tc { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
+.tc.ticked { background: rgba(52,211,153,0.07); border-color: rgba(52,211,153,0.2); }
+.trow { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.cb { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #475569; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.cb.on { background: #34d399; border-color: #34d399; }
+.cb.on::after { content: "✓"; color: #fff; font-size: 13px; }
+.ttl { flex: 1; font-size: 14px; color: #e2e8f0; }
+.ttl.done { color: #64748b; text-decoration: line-through; }
+.pbadge { font-size: 11px; color: #94a3b8; margin-right: 4px; }
+.exbtn { background: rgba(255,255,255,0.06); border: none; border-radius: 8px; color: #94a3b8; cursor: pointer; padding: 4px 10px; font-size: 12px; }
+.panel { display: none; padding: 0 16px 14px; border-top: 1px solid rgba(255,255,255,0.06); }
+.panel.open { display: block; }
+.plbl { font-size: 10px; color: #64748b; letter-spacing: 1px; text-transform: uppercase; margin: 12px 0 6px; }
+.pris { display: flex; gap: 6px; flex-wrap: wrap; }
+.prb { padding: 4px 12px; border-radius: 999px; font-size: 11px; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: #64748b; font-family: Georgia, serif; }
+.prb.on { background: rgba(129,140,248,0.2); border-color: #818cf8; color: #818cf8; }
+textarea { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: #e2e8f0; padding: 10px 12px; font-size: 13px; resize: vertical; font-family: Georgia, serif; outline: none; margin-top: 6px; }
+.foot { text-align: center; color: #334155; font-size: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+<div class="toprow"><p class="uni">University of Ibadan · College of Medicine</p><span id="saveMsg"></span></div>
+<h1>🩺 Junior Paediatrics</h1>
+<p class="sub">Mar 16 – Mar 27 2026 · Group B2024 · 3-4 topics/day</p>
+<div class="prow"><div class="pbg"><div class="pfill" id="pfill"></div></div><span class="pcnt" id="pcnt">0/38</span></div>
+<p class="ppct" id="ppct">0% complete</p>
+</div>
+<div class="filters">
+<button class="fb on" onclick="filter('all',this)">All Topics</button>
+<button class="fb" onclick="filter('pending',this)">Pending</button>
+<button class="fb" onclick="filter('done',this)">Done</button>
+<button class="fb" onclick="filter('high',this)">High Priority</button>
+</div>
+<div id="list"></div>
+<p class="foot">You've got this, Ifeoluwani 💙</p>
+</div>
+<script>
+var T=[
+{id:1,day:1,date:"Mar 16",title:"Clerking: History taking and physical examination"},
+{id:2,day:1,date:"Mar 16",title:"Immunization"},
+{id:3,day:1,date:"Mar 16",title:"Social Paediatrics and IT in Paediatrics"},
+{id:4,day:1,date:"Mar 16",title:"Introduction to Neonatology"},
+{id:5,day:2,date:"Mar 17",title:"Growth and growth disorders"},
+{id:6,day:2,date:"Mar 17",title:"Development"},
+{id:7,day:2,date:"Mar 17",title:"Introduction to CVS"},
+{id:8,day:2,date:"Mar 17",title:"Developmental disorders"},
+{id:9,day:3,date:"Mar 18",title:"Tuberculosis"},
+{id:10,day:3,date:"Mar 18",title:"Heart Failure"},
+{id:11,day:3,date:"Mar 18",title:"Readings on Diarrhoea 1"},
+{id:12,day:4,date:"Mar 19",title:"Management of shock in children"},
+{id:13,day:4,date:"Mar 19",title:"Measles, Diphtheria, Pertussis and Tetanus"},
+{id:14,day:4,date:"Mar 19",title:"Introduction to Nephrology 1"},
+{id:15,day:5,date:"Mar 20",title:"Congenital Hyperbilirubinaemia"},
+{id:16,day:5,date:"Mar 20",title:"Care of the critically ill child"},
+{id:17,day:5,date:"Mar 20",title:"Rheumatic Heart Disease"},
+{id:18,day:6,date:"Mar 21",title:"Adolescence - an overview"},
+{id:19,day:6,date:"Mar 21",title:"Respiratory Problems in the Newborn and perinatal asphyxia"},
+{id:20,day:6,date:"Mar 21",title:"Introduction to Nephrology 2"},
+{id:21,day:7,date:"Mar 22",title:"Readings on Diarrhoea 2"},
+{id:22,day:7,date:"Mar 22",title:"Asthma 1"},
+{id:23,day:7,date:"Mar 22",title:"Haematological disorders in the newborn"},
+{id:24,day:8,date:"Mar 23",title:"Congenital Disorders, Common Syndromes and Management Issues"},
+{id:25,day:8,date:"Mar 23",title:"Oncological Emergencies"},
+{id:26,day:8,date:"Mar 23",title:"Fluid and Electrolytes"},
+{id:27,day:9,date:"Mar 24",title:"Febrile seizures"},
+{id:28,day:9,date:"Mar 24",title:"Neonatal Infections"},
+{id:29,day:9,date:"Mar 24",title:"Solid Tumours in Childhood"},
+{id:30,day:10,date:"Mar 25",title:"Asthma 2"},
+{id:31,day:10,date:"Mar 25",title:"Childhood Malaria"},
+{id:32,day:10,date:"Mar 25",title:"Clinical Evaluation in Adolescent Paediatrics"},
+{id:33,day:11,date:"Mar 26",title:"Accidents and poisoning"},
+{id:34,day:11,date:"Mar 26",title:"Infective Endocarditis"},
+{id:35,day:11,date:"Mar 26",title:"Acute Kidney Injury and Chronic Kidney Disease"},
+{id:36,day:12,date:"Mar 27",title:"Infant Feeding"},
+{id:37,day:12,date:"Mar 27",title:"Sustainable Development Goals"},
+{id:38,day:12,date:"Mar 27",title:"Child Morbidity and Mortality and Child Survival Strategies"}
+];
+var PRI=["🔴 High","🟡 Medium","🟢 Low"];
+var SK="paeds2026";
+var S={c:{},p:{},n:{}};
+var CF="all";
+var ST=null;
+function load(){try{var r=localStorage.getItem(SK);if(r)S=JSON.parse(r);}catch(e){}}
+function save(){clearTimeout(ST);var m=document.getElementById("saveMsg");m.textContent="💾 Saving...";m.style.color="#fbbf24";ST=setTimeout(function(){try{localStorage.setItem(SK,JSON.stringify(S));m.textContent="✅ Saved!";m.style.color="#34d399";setTimeout(function(){m.textContent="";},2000);}catch(e){m.textContent="⚠️ Save failed";m.style.color="#f87171";}},400);}
+function updateProgress(){var done=0;T.forEach(function(t){if(S.c[t.id])done++;});var pct=Math.round(done/T.length*100);var col=pct<30?"#f87171":pct<70?"#fbbf24":"#34d399";document.getElementById("pfill").style.width=pct+"%";document.getElementById("pfill").style.background=col;document.getElementById("pcnt").textContent=done+"/"+T.length+" done";document.getElementById("pcnt").style.color=col;document.getElementById("ppct").textContent=pct+"% complete";}
+function filter(f,btn){CF=f;document.querySelectorAll(".fb").forEach(function(b){b.classList.remove("on");});btn.classList.add("on");render();}
+function render(){var days=[];T.forEach(function(t){if(days.indexOf(t.day)===-1)days.push(t.day);});var list=document.getElementById("list");list.innerHTML="";days.forEach(function(day){var dayT=T.filter(function(t){return t.day===day;});var show=dayT;if(CF==="done")show=dayT.filter(function(t){return S.c[t.id];});if(CF==="pending")show=dayT.filter(function(t){return!S.c[t.id];});if(CF==="high")show=dayT.filter(function(t){return S.p[t.id]==="🔴 High";});if(!show.length)return;var allDone=dayT.every(function(t){return S.c[t.id];});var date=dayT[0].date;var dg=document.createElement("div");var dh=document.createElement("div");dh.className="dhead";var badge=document.createElement("div");badge.className="dbadge"+(allDone?" done":"");badge.id="badge"+day;badge.textContent=allDone?"✓":day;var dlbl=document.createElement("span");dlbl.className="dlbl";dlbl.innerHTML="Day "+day+" - <b>"+date+"</b>";dh.appendChild(badge);dh.appendChild(dlbl);dg.appendChild(dh);show.forEach(function(topic){var ck=!!S.c[topic.id];var pr=S.p[topic.id]||"";var nt=S.n[topic.id]||"";var tc=document.createElement("div");tc.className="tc"+(ck?" ticked":"");tc.id="tc"+topic.id;var trow=document.createElement("div");trow.className="trow";var cb=document.createElement("div");cb.className="cb"+(ck?" on":"");cb.id="cb"+topic.id;cb.onclick=(function(id){return function(){tick(id);};})(topic.id);var ttl=document.createElement("span");ttl.className="ttl"+(ck?" done":"");ttl.id="ttl"+topic.id;ttl.textContent=topic.title;var pb=document.createElement("span");pb.className="pbadge";pb.id="pb"+topic.id;pb.textContent=pr;var ex=document.createElement("button");ex.className="exbtn";ex.textContent="v";ex.onclick=(function(id){return function(){expand(id,this);};})(topic.id);trow.appendChild(cb);trow.appendChild(ttl);trow.appendChild(pb);trow.appendChild(ex);tc.appendChild(trow);var panel=document.createElement("div");panel.className="panel";panel.id="panel"+topic.id;var pl1=document.createElement("p");pl1.className="plbl";pl1.textContent="Priority";panel.appendChild(pl1);var pris=document.createElement("div");pris.className="pris";PRI.forEach(function(pv){var pb2=document.createElement("button");pb2.className="prb"+(pr===pv?" on":"");pb2.textContent=pv;pb2.onclick=(function(id,v){return function(){setPri(id,v);};})(topic.id,pv);pris.appendChild(pb2);});panel.appendChild(pris);var pl2=document.createElement("p");pl2.className="plbl";pl2.textContent="Notes";panel.appendChild(pl2);var ta=document.createElement("textarea");ta.rows=3;ta.placeholder="Add study notes, key points...";ta.value=nt;ta.oninput=(function(id){return function(){S.n[id]=this.value;save();};})(topic.id);panel.appendChild(ta);tc.appendChild(panel);dg.appendChild(tc);});list.appendChild(dg);});updateProgress();}
+function tick(id){S.c[id]=!S.c[id];var ck=S.c[id];var tc=document.getElementById("tc"+id);var cb=document.getElementById("cb"+id);var ttl=document.getElementById("ttl"+id);if(tc)tc.className="tc"+(ck?" ticked":"");if(cb)cb.className="cb"+(ck?" on":"");if(ttl)ttl.className="ttl"+(ck?" done":"");var day=null;T.forEach(function(t){if(t.id===id)day=t.day;});if(day!==null){var dayT=T.filter(function(t){return t.day===day;});var allDone=dayT.every(function(t){return S.c[t.id];});var badge=document.getElementById("badge"+day);if(badge){badge.className="dbadge"+(allDone?" done":"");badge.textContent=allDone?"✓":day;}}updateProgress();save();}
+function expand(id,btn){var panel=document.getElementById("panel"+id);if(!panel)return;var open=panel.classList.contains("open");panel.classList.toggle("open");btn.textContent=open?"v":"^";}
+function setPri(id,val){S.p[id]=S.p[id]===val?"":val;var newVal=S.p[id];var panel=document.getElementById("panel"+id);if(panel){panel.querySelectorAll(".prb").forEach(function(b){b.className="prb"+(b.textContent===newVal?" on":"");});}var pb=document.getElementById("pb"+id);if(pb)pb.textContent=newVal;save();}
+load();render();
+if(Object.keys(S.c).length>0||Object.keys(S.n).length>0){var m=document.getElementById("saveMsg");m.textContent="✅ Progress loaded!";m.style.color="#34d399";setTimeout(function(){m.textContent="";},2500);}
+</script>
+</body>
+</html>
